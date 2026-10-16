@@ -4,10 +4,8 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { Reveal } from "@/components/ui/Reveal";
-import {
-  INITIAL_FORM_STATE,
-  submitPatientRegistration,
-} from "@/app/cadastro-de-paciente/[company-slug]/actions";
+import { submitPatientRegistration } from "@/app/cadastro-de-paciente/[company-slug]/actions";
+import { INITIAL_FORM_STATE } from "@/app/cadastro-de-paciente/[company-slug]/form-state";
 
 import { AccountFields } from "./AccountFields";
 import { PersonalInfoFields } from "./PersonalInfoFields";

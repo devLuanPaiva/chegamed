@@ -3,6 +3,9 @@
 import { z } from "zod";
 
 import { ApiClientError, apiFetch } from "@/lib/api-client";
+import { logJson, serializeError } from "@/lib/logger";
+
+import type { PatientRegistrationFormState } from "./form-state";
 
 const registrationSchema = z
   .object({
@@ -23,20 +26,12 @@ const registrationSchema = z
     path: ["confirmPassword"],
   });
 
-export interface PatientRegistrationFormState {
-  success: boolean;
-  message?: string;
-  fieldErrors?: Record<string, string>;
-}
-
-export const INITIAL_FORM_STATE: PatientRegistrationFormState = { success: false };
-
 export async function submitPatientRegistration(
   companySlug: string,
   _prevState: PatientRegistrationFormState,
   formData: FormData,
 ): Promise<PatientRegistrationFormState> {
-  const parsed = registrationSchema.safeParse({
+  const rawInput = {
     name: getStringField(formData, "name"),
     cpf: getStringField(formData, "cpf"),
     birthDate: getStringField(formData, "birthDate"),
@@ -45,10 +40,16 @@ export async function submitPatientRegistration(
     email: getStringField(formData, "email"),
     password: getStringField(formData, "password"),
     confirmPassword: getStringField(formData, "confirmPassword"),
-  });
+  };
+
+  logJson("info", "patient-registration.submit.received", { companySlug, input: rawInput });
+
+  const parsed = registrationSchema.safeParse(rawInput);
 
   if (!parsed.success) {
-    return { success: false, fieldErrors: flattenZodIssues(parsed.error.issues) };
+    const fieldErrors = flattenZodIssues(parsed.error.issues);
+    logJson("warn", "patient-registration.submit.validation-failed", { companySlug, fieldErrors });
+    return { success: false, fieldErrors };
   }
 
   try {
@@ -65,8 +66,15 @@ export async function submitPatientRegistration(
       }),
     });
 
+    logJson("info", "patient-registration.submit.succeeded", { companySlug });
     return { success: true };
   } catch (error) {
+    logJson("error", "patient-registration.submit.failed", {
+      companySlug,
+      status: error instanceof ApiClientError ? error.status : null,
+      apiErrors: error instanceof ApiClientError ? error.errors : null,
+      error: serializeError(error),
+    });
     return { success: false, ...mapApiError(error) };
   }
 }

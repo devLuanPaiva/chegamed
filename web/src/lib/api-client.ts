@@ -1,3 +1,17 @@
+import { logJson, serializeError } from "@/lib/logger";
+
+function parseJson(body: BodyInit | null | undefined): unknown {
+  if (typeof body !== "string") {
+    return null;
+  }
+
+  try {
+    return JSON.parse(body);
+  } catch {
+    return "[corpo não-JSON]";
+  }
+}
+
 export interface ApiFieldError {
   code: string;
   field: string | null;
@@ -44,16 +58,42 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
     throw new Error("A variável de ambiente API_BASE_URL não está configurada.");
   }
 
-  const response = await fetch(`${baseUrl}${path}`, {
-    ...init,
-    cache: "no-store",
-    headers: {
-      "Content-Type": "application/json",
-      ...init?.headers,
-    },
-  });
+  const url = `${baseUrl}${path}`;
+  const method = init?.method ?? "GET";
+  const startedAt = Date.now();
+
+  logJson("info", "api.request", { method, url, body: parseJson(init?.body) });
+
+  let response: Response;
+
+  try {
+    response = await fetch(url, {
+      ...init,
+      cache: "no-store",
+      headers: {
+        "Content-Type": "application/json",
+        ...init?.headers,
+      },
+    });
+  } catch (error) {
+    logJson("error", "api.network-error", {
+      method,
+      url,
+      durationMs: Date.now() - startedAt,
+      error: serializeError(error),
+    });
+    throw error;
+  }
 
   const body = await response.json().catch(() => null);
+
+  logJson(response.ok ? "info" : "warn", "api.response", {
+    method,
+    url,
+    status: response.status,
+    durationMs: Date.now() - startedAt,
+    body,
+  });
 
   if (!response.ok) {
     const errorBody = body as ApiErrorBody | null;
