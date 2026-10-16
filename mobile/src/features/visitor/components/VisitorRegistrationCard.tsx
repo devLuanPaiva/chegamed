@@ -4,20 +4,24 @@ import { ChevronRight, ClipboardList, Clock } from "lucide-react-native";
 import { IVisitorRegistrationRequest } from "@/data/models/visitor.model";
 import { formatDateBr } from "@/lib/dateFormat";
 import { Colors, Radius, Shadows, Spacing, Typography } from "@/theme";
-import { canSubmitRegistration, getRegistrationStatusContent } from "../utils/registrationStatus";
+import { canCancelRegistration, canSubmitRegistration, getRegistrationStatusContent } from "../utils/registrationStatus";
 
 interface VisitorRegistrationCardProps {
     request: IVisitorRegistrationRequest | null;
     isLoading: boolean;
+    isCancelling: boolean;
     error: string | null;
     onStartRegistration: () => void;
+    onCancelRegistration: () => void;
 }
 
 export function VisitorRegistrationCard({
     request,
     isLoading,
+    isCancelling,
     error,
     onStartRegistration,
+    onCancelRegistration,
 }: Readonly<VisitorRegistrationCardProps>) {
     if (isLoading) {
         return (
@@ -62,6 +66,23 @@ export function VisitorRegistrationCard({
                 >
                     <Text style={styles.actionLabel}>{content.actionLabel}</Text>
                     <ChevronRight size={18} color={Colors.white} />
+                </TouchableOpacity>
+            ) : null}
+
+            {canCancelRegistration(request) ? (
+                <TouchableOpacity
+                    style={[styles.cancelAction, isCancelling && styles.cancelActionDisabled]}
+                    onPress={onCancelRegistration}
+                    disabled={isCancelling}
+                    activeOpacity={0.85}
+                    accessibilityRole="button"
+                    accessibilityLabel="Cancelar solicitação de cadastro"
+                >
+                    {isCancelling ? (
+                        <ActivityIndicator color={Colors.danger} />
+                    ) : (
+                        <Text style={styles.cancelActionLabel}>Cancelar solicitação</Text>
+                    )}
                 </TouchableOpacity>
             ) : null}
         </View>
@@ -138,6 +159,26 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.primary,
         borderRadius: Radius.full,
         height: 48,
+    },
+
+    cancelAction: {
+        alignItems: "center",
+        justifyContent: "center",
+        borderWidth: 1,
+        borderColor: Colors.danger,
+        borderRadius: Radius.full,
+        height: 48,
+    },
+
+    cancelActionDisabled: {
+        opacity: 0.6,
+    },
+
+    cancelActionLabel: {
+        fontFamily: Typography.fonts.bodySemiBold,
+        fontSize: Typography.sizes.md,
+        color: Colors.danger,
+        letterSpacing: 0.3,
     },
 
     actionLabel: {

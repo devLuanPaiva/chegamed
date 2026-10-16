@@ -72,6 +72,8 @@ public class PatientRegistrationRequestServiceImpl implements PatientRegistratio
     @Override
     @Transactional
     public void createRegistrationRequest(String slug, CreatePatientRegistrationRequestDTO dto) {
+        log.info("Recebido cadastro público de paciente para a empresa '{}' (e-mail '{}')", slug, dto.email());
+
         Company company = findActiveCompanyBySlugOrThrow(slug);
 
         assertWithinBusinessHours();
@@ -92,7 +94,8 @@ public class PatientRegistrationRequestServiceImpl implements PatientRegistratio
                 .passwordHash(passwordEncoder.encode(dto.password()))
                 .build();
 
-        patientRegistrationRequestRepository.save(request);
+        PatientRegistrationRequest saved = patientRegistrationRequestRepository.save(request);
+        log.info("Solicitação de cadastro '{}' criada para a empresa '{}'", saved.getId(), slug);
     }
 
     @Override
@@ -153,6 +156,26 @@ public class PatientRegistrationRequestServiceImpl implements PatientRegistratio
         return patientRegistrationRequestRepository
                 .findFirstByRequestedBy_IdOrderByCreatedAtDesc(visitor.getId())
                 .map(patientRegistrationRequestMapper::toVisitorResponseDTO);
+    }
+
+    @Override
+    @Transactional
+    public void cancelPendingVisitorRegistrationRequest() {
+        User visitor = securityContextHelper.getCurrentUser();
+        requireVisitor(visitor);
+
+        PatientRegistrationRequest request = patientRegistrationRequestRepository
+                .findFirstByRequestedBy_IdAndStatusOrderByCreatedAtDesc(
+                        visitor.getId(), PatientRegistrationRequestStatus.PENDING)
+                .orElseThrow(() -> new BusinessException(
+                        HttpStatus.NOT_FOUND,
+                        "Solicitação não encontrada",
+                        "REGISTRATION_REQUEST_NOT_PENDING",
+                        "id",
+                        "Você não possui uma solicitação de cadastro aguardando aprovação para cancelar."));
+
+        patientRegistrationRequestRepository.delete(request);
+        log.info("Solicitação de cadastro '{}' cancelada pelo visitante '{}'", request.getId(), visitor.getId());
     }
 
     @Override

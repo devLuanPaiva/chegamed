@@ -3,6 +3,7 @@ package com.devluanpaiva.controle_de_remedios.modules.patient.controller;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -48,5 +49,11 @@ public class VisitorRegistrationController {
         return ApiResponseFactory.success(
                 "Solicitação de cadastro obtida com sucesso",
                 patientRegistrationRequestService.getLatestVisitorRegistrationRequest().orElse(null));
+    }
+
+    @DeleteMapping("/patient-registration-requests/me")
+    public ApiResponse<Void> cancelPendingRegistrationRequest() {
+        patientRegistrationRequestService.cancelPendingVisitorRegistrationRequest();
+        return ApiResponseFactory.success("Solicitação de cadastro cancelada com sucesso", null);
     }
 }

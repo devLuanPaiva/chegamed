@@ -59,6 +59,10 @@ export async function createVisitorRegistrationRequest(
     return toVisitorRegistrationRequest(response.data);
 }
 
+export async function cancelMyRegistrationRequest(): Promise<void> {
+    await apiFetch<null>("/visitor/patient-registration-requests/me", { method: "DELETE" });
+}
+
 export async function getMyRegistrationRequest(): Promise<IVisitorRegistrationRequest | null> {
     const response = await apiFetch<VisitorRegistrationRequestDto | null>(
         "/visitor/patient-registration-requests/me",

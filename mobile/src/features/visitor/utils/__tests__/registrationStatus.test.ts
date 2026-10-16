@@ -1,5 +1,6 @@
 import { IVisitorRegistrationRequest } from "@/data/models/visitor.model";
 import {
+    canCancelRegistration,
     canSubmitRegistration,
     getRegistrationStatusContent,
 } from "@/features/visitor/utils/registrationStatus";
@@ -55,5 +56,14 @@ describe("canSubmitRegistration", () => {
         [buildRequest("APPROVED"), false],
     ])("resolves whether a new request can be sent", (request, expected) => {
         expect(canSubmitRegistration(request)).toBe(expected);
+    });
+});
+
+describe("canCancelRegistration", () => {
+    it("allows cancelling only while the request is pending", () => {
+        expect(canCancelRegistration(buildRequest("PENDING"))).toBe(true);
+        expect(canCancelRegistration(buildRequest("APPROVED"))).toBe(false);
+        expect(canCancelRegistration(buildRequest("REJECTED"))).toBe(false);
+        expect(canCancelRegistration(null)).toBe(false);
     });
 });

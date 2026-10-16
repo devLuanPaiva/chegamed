@@ -24,4 +24,7 @@ public interface PatientRegistrationRequestRepository extends JpaRepository<Pati
     boolean existsByRequestedBy_IdAndStatus(UUID requesterId, PatientRegistrationRequestStatus status);
 
     Optional<PatientRegistrationRequest> findFirstByRequestedBy_IdOrderByCreatedAtDesc(UUID requesterId);
+
+    Optional<PatientRegistrationRequest> findFirstByRequestedBy_IdAndStatusOrderByCreatedAtDesc(
+            UUID requesterId, PatientRegistrationRequestStatus status);
 }

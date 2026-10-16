@@ -43,6 +43,10 @@ export function getRegistrationStatusContent(
     return request ? STATUS_CONTENT[request.status] : NO_REQUEST_CONTENT;
 }
 
+export function canCancelRegistration(request: IVisitorRegistrationRequest | null): boolean {
+    return request?.status === "PENDING";
+}
+
 export function canSubmitRegistration(request: IVisitorRegistrationRequest | null): boolean {
     return request === null || request.status === "REJECTED";
 }
