@@ -72,8 +72,6 @@ public class PatientRegistrationRequestServiceImpl implements PatientRegistratio
     @Override
     @Transactional
     public void createRegistrationRequest(String slug, CreatePatientRegistrationRequestDTO dto) {
-        log.info("Recebido cadastro público de paciente para a empresa '{}' (e-mail '{}')", slug, dto.email());
-
         Company company = findActiveCompanyBySlugOrThrow(slug);
 
         assertWithinBusinessHours();
@@ -94,8 +92,7 @@ public class PatientRegistrationRequestServiceImpl implements PatientRegistratio
                 .passwordHash(passwordEncoder.encode(dto.password()))
                 .build();
 
-        PatientRegistrationRequest saved = patientRegistrationRequestRepository.save(request);
-        log.info("Solicitação de cadastro '{}' criada para a empresa '{}'", saved.getId(), slug);
+        patientRegistrationRequestRepository.save(request);
     }
 
     @Override

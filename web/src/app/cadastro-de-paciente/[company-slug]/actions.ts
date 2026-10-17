@@ -3,7 +3,6 @@
 import { z } from "zod";
 
 import { ApiClientError, apiFetch } from "@/lib/api-client";
-import { logJson, serializeError } from "@/lib/logger";
 
 import type { PatientRegistrationFormState } from "./form-state";
 
@@ -42,14 +41,10 @@ export async function submitPatientRegistration(
     confirmPassword: getStringField(formData, "confirmPassword"),
   };
 
-  logJson("info", "patient-registration.submit.received", { companySlug, input: rawInput });
-
   const parsed = registrationSchema.safeParse(rawInput);
 
   if (!parsed.success) {
-    const fieldErrors = flattenZodIssues(parsed.error.issues);
-    logJson("warn", "patient-registration.submit.validation-failed", { companySlug, fieldErrors });
-    return { success: false, fieldErrors };
+    return { success: false, fieldErrors: flattenZodIssues(parsed.error.issues) };
   }
 
   try {
@@ -66,15 +61,8 @@ export async function submitPatientRegistration(
       }),
     });
 
-    logJson("info", "patient-registration.submit.succeeded", { companySlug });
     return { success: true };
   } catch (error) {
-    logJson("error", "patient-registration.submit.failed", {
-      companySlug,
-      status: error instanceof ApiClientError ? error.status : null,
-      apiErrors: error instanceof ApiClientError ? error.errors : null,
-      error: serializeError(error),
-    });
     return { success: false, ...mapApiError(error) };
   }
 }
