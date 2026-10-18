@@ -16,6 +16,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import com.devluanpaiva.controle_de_remedios.shared.utils.AppTimeZone;
+
 @Entity
 @Table(name = "password_reset_tokens")
 @Getter
@@ -41,6 +43,6 @@ public class PasswordResetToken {
     private LocalDateTime createdAt;
 
     public boolean isExpired() {
-        return LocalDateTime.now().isAfter(expiresAt);
+        return LocalDateTime.now(AppTimeZone.ZONE).isAfter(expiresAt);
     }
 }

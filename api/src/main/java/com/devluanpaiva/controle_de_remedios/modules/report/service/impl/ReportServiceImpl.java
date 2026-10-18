@@ -30,6 +30,7 @@ import com.devluanpaiva.controle_de_remedios.modules.user.enums.UserRole;
 import com.devluanpaiva.controle_de_remedios.security.AuthorizationPolicy;
 import com.devluanpaiva.controle_de_remedios.security.SecurityContextHelper;
 import com.devluanpaiva.controle_de_remedios.shared.exceptions.BusinessException;
+import com.devluanpaiva.controle_de_remedios.shared.utils.AppTimeZone;
 
 import lombok.RequiredArgsConstructor;
 
@@ -86,7 +87,7 @@ public class ReportServiceImpl implements ReportService {
                 company.getName(),
                 company.getCnpj(),
                 actor.getName(),
-                LocalDateTime.now(),
+                LocalDateTime.now(AppTimeZone.ZONE),
                 new String[] { "Nome", "CPF", "Data de Nascimento" },
                 new float[] { 3f, 2f, 2f },
                 rows);
@@ -120,7 +121,7 @@ public class ReportServiceImpl implements ReportService {
                 company.getName(),
                 company.getCnpj(),
                 actor.getName(),
-                LocalDateTime.now(),
+                LocalDateTime.now(AppTimeZone.ZONE),
                 new String[] { "Paciente", "Medicamento", "Situação", "Quantidade", "Data de Cadastro", "Data de Entrega" },
                 new float[] { 2.4f, 2.4f, 1.5f, 1.5f, 1.4f, 1.4f },
                 rows);
@@ -145,7 +146,7 @@ public class ReportServiceImpl implements ReportService {
     }
 
     private String buildFilename(String prefix, Company company) {
-        return prefix + "-" + company.getSlug() + "-" + LocalDateTime.now().format(FILENAME_DATE_FORMAT) + ".pdf";
+        return prefix + "-" + company.getSlug() + "-" + LocalDateTime.now(AppTimeZone.ZONE).format(FILENAME_DATE_FORMAT) + ".pdf";
     }
 
     private void assertCanGenerateReport(User actor, UUID companyId) {

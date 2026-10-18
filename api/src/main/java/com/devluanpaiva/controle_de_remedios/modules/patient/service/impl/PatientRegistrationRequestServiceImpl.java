@@ -39,6 +39,7 @@ import com.devluanpaiva.controle_de_remedios.security.AuthorizationPolicy;
 import com.devluanpaiva.controle_de_remedios.security.SecurityContextHelper;
 import com.devluanpaiva.controle_de_remedios.shared.exceptions.BusinessException;
 import com.devluanpaiva.controle_de_remedios.shared.utils.AppLinkBuilder;
+import com.devluanpaiva.controle_de_remedios.shared.utils.AppTimeZone;
 import com.devluanpaiva.controle_de_remedios.shared.utils.BusinessHoursValidator;
 
 import lombok.RequiredArgsConstructor;
@@ -204,7 +205,7 @@ public class PatientRegistrationRequestServiceImpl implements PatientRegistratio
 
         request.setStatus(PatientRegistrationRequestStatus.APPROVED);
         request.setReviewedBy(actor);
-        request.setReviewedAt(LocalDateTime.now());
+        request.setReviewedAt(LocalDateTime.now(AppTimeZone.ZONE));
         patientRegistrationRequestRepository.save(request);
 
         sendApprovedEmail(patient.getUser());
@@ -221,7 +222,7 @@ public class PatientRegistrationRequestServiceImpl implements PatientRegistratio
 
         request.setStatus(PatientRegistrationRequestStatus.REJECTED);
         request.setReviewedBy(actor);
-        request.setReviewedAt(LocalDateTime.now());
+        request.setReviewedAt(LocalDateTime.now(AppTimeZone.ZONE));
         patientRegistrationRequestRepository.save(request);
     }
 

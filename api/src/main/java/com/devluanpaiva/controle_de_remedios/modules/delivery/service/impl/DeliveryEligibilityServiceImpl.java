@@ -12,6 +12,7 @@ import com.devluanpaiva.controle_de_remedios.modules.delivery.service.DeliveryEl
 import com.devluanpaiva.controle_de_remedios.modules.medicine.entity.Medicine;
 import com.devluanpaiva.controle_de_remedios.modules.patient.entity.Patient;
 import com.devluanpaiva.controle_de_remedios.shared.exceptions.BusinessException;
+import com.devluanpaiva.controle_de_remedios.shared.utils.AppTimeZone;
 
 import lombok.RequiredArgsConstructor;
 
@@ -26,7 +27,7 @@ public class DeliveryEligibilityServiceImpl implements DeliveryEligibilityServic
     public void assertEligible(Patient patient, Medicine medicine) {
         boolean stillInTreatmentPeriod = deliveryRepository
                 .existsByPatient_IdAndPrescriptionItem_Medicine_IdAndNextAvailableDateAfter(
-                        patient.getId(), medicine.getId(), LocalDate.now());
+                        patient.getId(), medicine.getId(), LocalDate.now(AppTimeZone.ZONE));
 
         if (!stillInTreatmentPeriod) {
             return;

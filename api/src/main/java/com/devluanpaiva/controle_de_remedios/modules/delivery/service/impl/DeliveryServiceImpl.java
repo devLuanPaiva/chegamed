@@ -30,6 +30,7 @@ import com.devluanpaiva.controle_de_remedios.modules.user.entity.User;
 import com.devluanpaiva.controle_de_remedios.modules.user.enums.UserRole;
 import com.devluanpaiva.controle_de_remedios.security.SecurityContextHelper;
 import com.devluanpaiva.controle_de_remedios.shared.exceptions.BusinessException;
+import com.devluanpaiva.controle_de_remedios.shared.utils.AppTimeZone;
 
 import lombok.RequiredArgsConstructor;
 
@@ -65,7 +66,7 @@ public class DeliveryServiceImpl implements DeliveryService {
     @Transactional
     public List<DeliveryResponseDTO> deliverAllPendingItems(UUID prescriptionId) {
         Prescription prescription = findManageablePrescriptionOrThrow(prescriptionId);
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(AppTimeZone.ZONE);
 
         return openItems(prescription, PrescriptionStatus.deliverable()).stream()
                 .map(item -> deliveryTransitionService.registerDelivery(

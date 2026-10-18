@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import com.devluanpaiva.controle_de_remedios.modules.notification.client.ResendClient;
 import com.devluanpaiva.controle_de_remedios.modules.notification.service.EmailService;
 import com.devluanpaiva.controle_de_remedios.modules.user.entity.User;
+import com.devluanpaiva.controle_de_remedios.shared.utils.AppTimeZone;
 import com.devluanpaiva.controle_de_remedios.shared.utils.TemplateRenderer;
 
 @Service
@@ -92,6 +93,6 @@ public class EmailServiceImpl implements EmailService {
     }
 
     private String currentYear() {
-        return String.valueOf(Year.now().getValue());
+        return String.valueOf(Year.now(AppTimeZone.ZONE).getValue());
     }
 }

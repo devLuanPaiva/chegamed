@@ -38,6 +38,7 @@ import com.devluanpaiva.controle_de_remedios.modules.prescription_item.entity.Pr
 import com.devluanpaiva.controle_de_remedios.modules.prescription_item.repository.PrescriptionItemFulfillmentAggregate;
 import com.devluanpaiva.controle_de_remedios.modules.prescription_item.repository.PrescriptionItemRepository;
 import com.devluanpaiva.controle_de_remedios.shared.exceptions.BusinessException;
+import com.devluanpaiva.controle_de_remedios.shared.utils.AppTimeZone;
 
 import lombok.RequiredArgsConstructor;
 
@@ -78,7 +79,7 @@ public class DashboardServiceImpl implements DashboardService {
     public DeliveryQueueSummaryResponseDTO getQueueSummary(UUID companyId) {
         companyAccessGuard.assertCanView(companyId);
 
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(AppTimeZone.ZONE);
 
         List<LocalDateTime> pendingRequestedAt = prescriptionItemRepository
                 .findRequestedAtForPendingItems(companyId, DELIVERABLE_STATUSES);
@@ -104,7 +105,7 @@ public class DashboardServiceImpl implements DashboardService {
     public AvailabilityListResponseDTO getUpcomingAvailability(UUID companyId, int days) {
         companyAccessGuard.assertCanView(companyId);
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(AppTimeZone.ZONE);
         List<Delivery> deliveries = deliveryRepository
                 .findActiveCycleDeliveriesByCompanyAndNextAvailableDateBetween(companyId, today, today.plusDays(days));
 
@@ -116,7 +117,7 @@ public class DashboardServiceImpl implements DashboardService {
     public AvailabilityListResponseDTO getOverdueAvailability(UUID companyId) {
         companyAccessGuard.assertCanView(companyId);
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(AppTimeZone.ZONE);
         List<Delivery> deliveries = deliveryRepository
                 .findActiveCycleDeliveriesByCompanyAndNextAvailableDateBefore(companyId, today);
 
@@ -129,7 +130,7 @@ public class DashboardServiceImpl implements DashboardService {
         companyAccessGuard.assertCanView(companyId);
         assertValidRange(from, to);
 
-        LocalDate rangeEnd = to != null ? to : LocalDate.now();
+        LocalDate rangeEnd = to != null ? to : LocalDate.now(AppTimeZone.ZONE);
         LocalDate rangeStart = from != null ? from : rangeEnd.minusDays(DEFAULT_RANGE_DAYS - 1);
 
         List<PrescriptionItemFulfillmentAggregate> aggregates = prescriptionItemRepository
@@ -169,7 +170,7 @@ public class DashboardServiceImpl implements DashboardService {
         companyAccessGuard.assertCanView(companyId);
         assertValidRange(from, to);
 
-        LocalDate rangeEnd = to != null ? to : LocalDate.now();
+        LocalDate rangeEnd = to != null ? to : LocalDate.now(AppTimeZone.ZONE);
         LocalDate rangeStart = from != null ? from : rangeEnd.minusDays(DEFAULT_RANGE_DAYS - 1);
         DeliveryTimelineGranularity effectiveGranularity =
                 granularity != null ? granularity : DeliveryTimelineGranularity.DAY;

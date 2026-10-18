@@ -19,6 +19,7 @@ import com.devluanpaiva.controle_de_remedios.modules.prescription_item.entity.Pr
 import com.devluanpaiva.controle_de_remedios.modules.prescription_item.repository.PrescriptionItemRepository;
 import com.devluanpaiva.controle_de_remedios.modules.user.entity.User;
 import com.devluanpaiva.controle_de_remedios.shared.exceptions.BusinessException;
+import com.devluanpaiva.controle_de_remedios.shared.utils.AppTimeZone;
 
 import lombok.RequiredArgsConstructor;
 
@@ -37,7 +38,7 @@ public class DeliveryTransitionServiceImpl implements DeliveryTransitionService 
         assertDispatchable(item);
 
         item.setStatus(PrescriptionStatus.OUT_FOR_DELIVERY);
-        item.setOutForDeliveryAt(LocalDateTime.now());
+        item.setOutForDeliveryAt(LocalDateTime.now(AppTimeZone.ZONE));
 
         PrescriptionItem dispatchedItem = prescriptionItemRepository.save(item);
 

@@ -24,6 +24,7 @@ import com.devluanpaiva.controle_de_remedios.modules.notification.service.Notifi
 import com.devluanpaiva.controle_de_remedios.modules.user.entity.User;
 import com.devluanpaiva.controle_de_remedios.security.SecurityContextHelper;
 import com.devluanpaiva.controle_de_remedios.shared.exceptions.BusinessException;
+import com.devluanpaiva.controle_de_remedios.shared.utils.AppTimeZone;
 
 import lombok.RequiredArgsConstructor;
 
@@ -96,7 +97,7 @@ public class NotificationServiceImpl implements NotificationService {
                         "Não foi possível encontrar uma notificação com o ID '" + id + "'."));
 
         if (!notification.isRead()) {
-            notification.setReadAt(LocalDateTime.now());
+            notification.setReadAt(LocalDateTime.now(AppTimeZone.ZONE));
             notificationRepository.save(notification);
         }
 
@@ -107,7 +108,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Transactional
     public void markAllAsRead() {
         notificationRepository.markAllAsReadByRecipient(
-                securityContextHelper.getCurrentUserId(), LocalDateTime.now());
+                securityContextHelper.getCurrentUserId(), LocalDateTime.now(AppTimeZone.ZONE));
     }
 
     @Override
