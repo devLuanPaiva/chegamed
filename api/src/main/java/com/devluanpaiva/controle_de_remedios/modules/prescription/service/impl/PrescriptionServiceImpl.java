@@ -43,6 +43,7 @@ import com.devluanpaiva.controle_de_remedios.modules.user.enums.UserRole;
 import com.devluanpaiva.controle_de_remedios.security.AuthorizationPolicy;
 import com.devluanpaiva.controle_de_remedios.security.SecurityContextHelper;
 import com.devluanpaiva.controle_de_remedios.shared.exceptions.BusinessException;
+import com.devluanpaiva.controle_de_remedios.shared.utils.AppTimeZone;
 
 import lombok.RequiredArgsConstructor;
 
@@ -111,7 +112,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
                 .treatmentDays(dto.treatmentDays())
                 .receivedQuantity(0)
                 .deliveredQuantity(0)
-                .requestedAt(LocalDateTime.now())
+                .requestedAt(LocalDateTime.now(AppTimeZone.ZONE))
                 .build();
     }
 

@@ -39,6 +39,7 @@ import com.devluanpaiva.controle_de_remedios.security.AuthorizationPolicy;
 import com.devluanpaiva.controle_de_remedios.security.SecurityContextHelper;
 import com.devluanpaiva.controle_de_remedios.shared.exceptions.BusinessException;
 import com.devluanpaiva.controle_de_remedios.shared.utils.AppLinkBuilder;
+import com.devluanpaiva.controle_de_remedios.shared.utils.AppTimeZone;
 import com.devluanpaiva.controle_de_remedios.shared.utils.BusinessHoursValidator;
 
 import lombok.RequiredArgsConstructor;
@@ -156,6 +157,26 @@ public class PatientRegistrationRequestServiceImpl implements PatientRegistratio
     }
 
     @Override
+    @Transactional
+    public void cancelPendingVisitorRegistrationRequest() {
+        User visitor = securityContextHelper.getCurrentUser();
+        requireVisitor(visitor);
+
+        PatientRegistrationRequest request = patientRegistrationRequestRepository
+                .findFirstByRequestedBy_IdAndStatusOrderByCreatedAtDesc(
+                        visitor.getId(), PatientRegistrationRequestStatus.PENDING)
+                .orElseThrow(() -> new BusinessException(
+                        HttpStatus.NOT_FOUND,
+                        "Solicitação não encontrada",
+                        "REGISTRATION_REQUEST_NOT_PENDING",
+                        "id",
+                        "Você não possui uma solicitação de cadastro aguardando aprovação para cancelar."));
+
+        patientRegistrationRequestRepository.delete(request);
+        log.info("Solicitação de cadastro '{}' cancelada pelo visitante '{}'", request.getId(), visitor.getId());
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public Page<PatientRegistrationRequestResponseDTO> getPendingRequests(Pageable pageable) {
         User actor = securityContextHelper.getCurrentUser();
@@ -184,7 +205,7 @@ public class PatientRegistrationRequestServiceImpl implements PatientRegistratio
 
         request.setStatus(PatientRegistrationRequestStatus.APPROVED);
         request.setReviewedBy(actor);
-        request.setReviewedAt(LocalDateTime.now());
+        request.setReviewedAt(LocalDateTime.now(AppTimeZone.ZONE));
         patientRegistrationRequestRepository.save(request);
 
         sendApprovedEmail(patient.getUser());
@@ -201,7 +222,7 @@ public class PatientRegistrationRequestServiceImpl implements PatientRegistratio
 
         request.setStatus(PatientRegistrationRequestStatus.REJECTED);
         request.setReviewedBy(actor);
-        request.setReviewedAt(LocalDateTime.now());
+        request.setReviewedAt(LocalDateTime.now(AppTimeZone.ZONE));
         patientRegistrationRequestRepository.save(request);
     }
 

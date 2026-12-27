@@ -4,6 +4,8 @@ import { z } from "zod";
 
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 
+import type { PatientRegistrationFormState } from "./form-state";
+
 const registrationSchema = z
   .object({
     name: z.string().trim().min(1, "Informe o nome completo").max(120, "Nome muito longo"),
@@ -23,20 +25,12 @@ const registrationSchema = z
     path: ["confirmPassword"],
   });
 
-export interface PatientRegistrationFormState {
-  success: boolean;
-  message?: string;
-  fieldErrors?: Record<string, string>;
-}
-
-export const INITIAL_FORM_STATE: PatientRegistrationFormState = { success: false };
-
 export async function submitPatientRegistration(
   companySlug: string,
   _prevState: PatientRegistrationFormState,
   formData: FormData,
 ): Promise<PatientRegistrationFormState> {
-  const parsed = registrationSchema.safeParse({
+  const rawInput = {
     name: getStringField(formData, "name"),
     cpf: getStringField(formData, "cpf"),
     birthDate: getStringField(formData, "birthDate"),
@@ -45,7 +39,9 @@ export async function submitPatientRegistration(
     email: getStringField(formData, "email"),
     password: getStringField(formData, "password"),
     confirmPassword: getStringField(formData, "confirmPassword"),
-  });
+  };
+
+  const parsed = registrationSchema.safeParse(rawInput);
 
   if (!parsed.success) {
     return { success: false, fieldErrors: flattenZodIssues(parsed.error.issues) };

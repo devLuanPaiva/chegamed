@@ -344,6 +344,50 @@ class PatientRegistrationRequestServiceImplTest {
     }
 
     @Nested
+    @DisplayName("cancelPendingVisitorRegistrationRequest")
+    class CancelPendingVisitorRegistrationRequest {
+
+        @Test
+        @DisplayName("should delete the pending request of the visitor")
+        void shouldDeletePendingRequest() {
+            PatientRegistrationRequest request = PatientRegistrationRequest.builder()
+                    .id(UUID.randomUUID())
+                    .company(company)
+                    .requestedBy(visitor)
+                    .name("Luan Alves")
+                    .cpf(VISITOR_CPF)
+                    .birthDate(BIRTH_DATE)
+                    .email(visitor.getEmail())
+                    .build();
+
+            when(securityContextHelper.getCurrentUser()).thenReturn(visitor);
+            when(patientRegistrationRequestRepository.findFirstByRequestedBy_IdAndStatusOrderByCreatedAtDesc(
+                    visitor.getId(), PatientRegistrationRequestStatus.PENDING))
+                    .thenReturn(Optional.of(request));
+
+            service.cancelPendingVisitorRegistrationRequest();
+
+            verify(patientRegistrationRequestRepository).delete(request);
+        }
+
+        @Test
+        @DisplayName("should fail with 404 when there is no pending request")
+        void shouldFailWhenNothingIsPending() {
+            when(securityContextHelper.getCurrentUser()).thenReturn(visitor);
+            when(patientRegistrationRequestRepository.findFirstByRequestedBy_IdAndStatusOrderByCreatedAtDesc(
+                    visitor.getId(), PatientRegistrationRequestStatus.PENDING))
+                    .thenReturn(Optional.empty());
+
+            assertBusinessException(
+                    () -> service.cancelPendingVisitorRegistrationRequest(),
+                    HttpStatus.NOT_FOUND,
+                    "REGISTRATION_REQUEST_NOT_PENDING");
+
+            verify(patientRegistrationRequestRepository, never()).delete(any());
+        }
+    }
+
+    @Nested
     @DisplayName("approveRequest")
     class ApproveRequest {
 

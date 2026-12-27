@@ -25,6 +25,8 @@ public interface PatientRegistrationRequestService {
 
     Optional<VisitorRegistrationRequestResponseDTO> getLatestVisitorRegistrationRequest();
 
+    void cancelPendingVisitorRegistrationRequest();
+
     Page<PatientRegistrationRequestResponseDTO> getPendingRequests(Pageable pageable);
 
     PatientResponseDTO approveRequest(UUID id);

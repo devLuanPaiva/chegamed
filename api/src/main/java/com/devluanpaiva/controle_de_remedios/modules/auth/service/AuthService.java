@@ -32,6 +32,7 @@ import com.devluanpaiva.controle_de_remedios.modules.user.repository.UserReposit
 import com.devluanpaiva.controle_de_remedios.security.JwtService;
 import com.devluanpaiva.controle_de_remedios.shared.exceptions.BusinessException;
 import com.devluanpaiva.controle_de_remedios.shared.utils.AppLinkBuilder;
+import com.devluanpaiva.controle_de_remedios.shared.utils.AppTimeZone;
 
 @Slf4j
 @Service
@@ -167,7 +168,7 @@ public class AuthService {
                 PasswordResetToken token = PasswordResetToken.builder()
                                 .userId(user.getId())
                                 .tokenHash(hash(rawToken))
-                                .expiresAt(LocalDateTime.now().plusMinutes(tokenExpirationMinutes))
+                                .expiresAt(LocalDateTime.now(AppTimeZone.ZONE).plusMinutes(tokenExpirationMinutes))
                                 .build();
 
                 passwordResetTokenRepository.save(token);

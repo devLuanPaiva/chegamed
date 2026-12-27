@@ -1,4 +1,5 @@
 import {
+    cancelMyRegistrationRequest,
     createVisitorRegistrationRequest,
     getCompaniesOpenForRegistration,
     getMyRegistrationRequest,
@@ -87,6 +88,18 @@ describe("visitor.service", () => {
             expect(result.status).toBe("PENDING");
             expect(result.companyName).toBe("Farmácia Central");
             expect(result.createdAt).toBeInstanceOf(Date);
+        });
+    });
+
+    describe("cancelMyRegistrationRequest", () => {
+        it("sends a DELETE to the visitor own request", async () => {
+            mockEnvelope(null);
+
+            await cancelMyRegistrationRequest();
+
+            const [url, options] = (global.fetch as jest.Mock).mock.calls[0];
+            expect(url).toBe("https://api.example.com/visitor/patient-registration-requests/me");
+            expect(options.method).toBe("DELETE");
         });
     });
 

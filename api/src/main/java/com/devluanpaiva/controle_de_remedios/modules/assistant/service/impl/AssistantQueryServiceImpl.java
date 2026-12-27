@@ -28,6 +28,7 @@ import com.devluanpaiva.controle_de_remedios.modules.patient.repository.PatientR
 import com.devluanpaiva.controle_de_remedios.modules.prescription_item.entity.PrescriptionItem;
 import com.devluanpaiva.controle_de_remedios.modules.prescription_item.repository.PrescriptionItemRepository;
 import com.devluanpaiva.controle_de_remedios.shared.exceptions.BusinessException;
+import com.devluanpaiva.controle_de_remedios.shared.utils.AppTimeZone;
 
 import lombok.RequiredArgsConstructor;
 
@@ -51,7 +52,7 @@ public class AssistantQueryServiceImpl implements AssistantQueryService {
         long pendingCount = prescriptionItemRepository.count(pendingSpec);
         long totalDeliveredCount = deliveryRepository.countByCompany_Id(companyId);
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(AppTimeZone.ZONE);
         long deliveredThisMonthCount = deliveryRepository.countByCompany_IdAndDeliveryDateBetween(
                 companyId, today.withDayOfMonth(1), today);
 

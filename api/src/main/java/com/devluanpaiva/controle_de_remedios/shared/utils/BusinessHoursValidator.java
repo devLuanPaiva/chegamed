@@ -2,11 +2,9 @@ package com.devluanpaiva.controle_de_remedios.shared.utils;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
-import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
 public final class BusinessHoursValidator {
-    private static final ZoneId ZONE = ZoneId.of("America/Fortaleza");
     private static final LocalTime OPENING_TIME = LocalTime.of(8, 0);
     private static final LocalTime CLOSING_TIME = LocalTime.of(17, 0);
 
@@ -14,7 +12,7 @@ public final class BusinessHoursValidator {
     }
 
     public static boolean isWithinBusinessHours() {
-        return isWithinBusinessHours(ZonedDateTime.now(ZONE));
+        return isWithinBusinessHours(ZonedDateTime.now(AppTimeZone.ZONE));
     }
 
     public static boolean isWithinBusinessHours(ZonedDateTime dateTime) {

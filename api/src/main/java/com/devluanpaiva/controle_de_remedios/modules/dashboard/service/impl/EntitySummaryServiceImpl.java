@@ -24,6 +24,7 @@ import com.devluanpaiva.controle_de_remedios.modules.prescription.enums.Prescrip
 import com.devluanpaiva.controle_de_remedios.modules.prescription.repository.PrescriptionRepository;
 import com.devluanpaiva.controle_de_remedios.modules.prescription.repository.PrescriptionStatusCount;
 import com.devluanpaiva.controle_de_remedios.modules.user.repository.UserRepository;
+import com.devluanpaiva.controle_de_remedios.shared.utils.AppTimeZone;
 
 import lombok.RequiredArgsConstructor;
 
@@ -46,8 +47,8 @@ public class EntitySummaryServiceImpl implements EntitySummaryService {
     public PatientsSummaryResponseDTO getPatientsSummary(UUID companyId) {
         companyAccessGuard.assertCanView(companyId);
 
-        LocalDateTime monthStart = LocalDate.now().withDayOfMonth(1).atStartOfDay();
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime monthStart = LocalDate.now(AppTimeZone.ZONE).withDayOfMonth(1).atStartOfDay();
+        LocalDateTime now = LocalDateTime.now(AppTimeZone.ZONE);
 
         long totalCount = patientRepository.countByCompany_Id(companyId);
         long newThisMonthCount = patientRepository.countByCompany_IdAndCreatedAtBetween(companyId, monthStart, now);
@@ -78,7 +79,7 @@ public class EntitySummaryServiceImpl implements EntitySummaryService {
             }
         }
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(AppTimeZone.ZONE);
         long issuedThisMonthCount = prescriptionRepository
                 .countByPatient_Company_IdAndIssueDateBetween(companyId, today.withDayOfMonth(1), today);
 
@@ -90,7 +91,7 @@ public class EntitySummaryServiceImpl implements EntitySummaryService {
     public DeliveriesSummaryResponseDTO getDeliveriesSummary(UUID companyId) {
         companyAccessGuard.assertCanView(companyId);
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(AppTimeZone.ZONE);
 
         long totalCount = deliveryRepository.countByCompany_Id(companyId);
         long thisMonthCount = deliveryRepository
@@ -111,9 +112,9 @@ public class EntitySummaryServiceImpl implements EntitySummaryService {
     public MedicinesSummaryResponseDTO getMedicinesSummary(UUID companyId) {
         companyAccessGuard.assertCanView(companyId);
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(AppTimeZone.ZONE);
         LocalDateTime monthStart = today.withDayOfMonth(1).atStartOfDay();
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(AppTimeZone.ZONE);
 
         long totalCount = medicineRepository.countByCompany_Id(companyId);
         long newThisMonthCount = medicineRepository.countByCompany_IdAndCreatedAtBetween(companyId, monthStart, now);
@@ -130,8 +131,8 @@ public class EntitySummaryServiceImpl implements EntitySummaryService {
     public UsersSummaryResponseDTO getUsersSummary(UUID companyId) {
         companyAccessGuard.assertCanView(companyId);
 
-        LocalDateTime monthStart = LocalDate.now().withDayOfMonth(1).atStartOfDay();
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime monthStart = LocalDate.now(AppTimeZone.ZONE).withDayOfMonth(1).atStartOfDay();
+        LocalDateTime now = LocalDateTime.now(AppTimeZone.ZONE);
 
         long totalCount = userRepository.countByCompanies_Id(companyId);
         long activeCount = userRepository.countByCompanies_IdAndActiveTrue(companyId);
